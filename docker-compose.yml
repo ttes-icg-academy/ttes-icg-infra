@@ -1,0 +1,54 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: ttes-icg-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ttes_icg_salles
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - ttes-icg-network
+
+  backend:
+    build:
+      context: ../ttes-icg-backend
+      dockerfile: Dockerfile
+    container_name: ttes-icg-backend
+    restart: unless-stopped
+    volumes:
+      - ../ttes-icg-backend:/var/www/html
+    ports:
+      - "8000:8000"
+    depends_on:
+      - postgres
+    networks:
+      - ttes-icg-network
+
+  frontend:
+    build:
+      context: ../ttes-icg-frontend
+      dockerfile: Dockerfile
+    container_name: ttes-icg-frontend
+    restart: unless-stopped
+    volumes:
+      - ../ttes-icg-frontend:/app
+    ports:
+      - "4200:4200"
+    depends_on:
+      - backend
+    networks:
+      - ttes-icg-network
+
+networks:
+  ttes-icg-network:
+    driver: bridge
+
+volumes:
+  postgres-data:
